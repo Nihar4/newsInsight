@@ -1,0 +1,27 @@
+docker compose down -v
+docker compose build
+docker compose up -d
+
+
+userservice -> 5001
+news fetcher kafka -> 8080
+db -> 5432 , 5050
+
+
+Updated pgAdmin Connection Settings:
+URL: http://localhost:5050
+Login Credentials:
+Email: admin@newsinsight.com
+Password: admin123
+Database Server Connection Settings:
+Right-click "Servers" → "Create" → "Server"
+General tab:
+Name: NewsInsight DB
+Connection tab:
+Host name/address: pg-newsinsight ⭐ (Now works with container name!)
+Port: 5432
+Maintenance database: newsinsight
+Username: app
+Password: app
+Click "Save"
+

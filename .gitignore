@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+*.egg-info/
+dist/
+build/
+
+# Node
+node_modules/
+.next/
+out/
+.turbo/
+*.log
+
+# Docker
+*.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Service state
+services/news-fetcher/state/
+
+# Logs
+*.log
+
+# Database
+*.db
+*.sqlite
+
+# Secrets (keep example files)
+config.env
+.env
+*.pem
+*.key
