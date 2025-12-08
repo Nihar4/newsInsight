@@ -364,13 +364,13 @@ This project is licensed under the MIT License.
 
 ---
 
-## 👨‍💻 Author
+## 👨‍💻 Authors
 
-**Nihar Patel**
+| Name | SJSU ID |
+|------|---------|
+| **Nihar Patel** | 019158958 |
+| **Kalhar Mayurbhai Patel** | 019140511 |
+| **Deep Bharatbhai Dhaduk** | 018317078 |
 
 - GitHub: [@Nihar4](https://github.com/Nihar4)
-- Project: [FutureFeed](https://github.com/Nihar4/newsInsight)
-
----
-
-**Built with ❤️ for Enterprise Technology Course**
+- Project: [FutureFeed](https://github.com/Nihar4/FutureFeed)
