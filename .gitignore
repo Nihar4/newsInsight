@@ -48,9 +48,6 @@ config.env
 *.pem
 *.key
 
-# Local dev files
+# Local dev files (not for submission)
 article_processor.ipynb
 Complete Microservices Specification & Data Flow.pdf
-*.pptx
-*.docx
-*.pdf
