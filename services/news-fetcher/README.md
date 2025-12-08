@@ -1,74 +1,50 @@
-# RSS Fetcher Service
+# News Fetcher Service
 
-This service fetches RSS feeds every 30 seconds and publishes raw RSS data to Kafka.
+Polls RSS feeds and news APIs to discover new articles for processing.
+
+## Overview
+
+The News Fetcher service is the first stage of the FutureFeed data pipeline. It continuously monitors configured news sources and publishes discovered article metadata to Kafka.
 
 ## Features
 
-- Fetches from 45+ RSS feeds including BBC, NYTimes, TechCrunch, etc.
-- Publishes raw RSS entries to `raw-rss-feeds` Kafka topic
-- Handles deduplication to avoid processing same articles
-- Rate limiting to be respectful to RSS providers
-- HTTP state management for efficient fetching
+- **RSS Feed Polling**: Configurable polling interval for RSS feeds
+- **Deduplication**: Tracks already-fetched URLs to avoid duplicates
+- **Rate Limiting**: Respects source rate limits to prevent blocking
+- **HTTP State Management**: Persistent state across restarts
 
-## Quick Start
+## Environment Variables
 
-### Using Docker Compose (Recommended)
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `KAFKA_BOOTSTRAP_SERVERS` | `redpanda:9092` | Kafka broker address |
+| `KAFKA_TOPIC` | `news.raw.fetched` | Output topic for raw articles |
+| `POLL_INTERVAL_SECONDS` | `30` | How often to poll feeds |
+| `HTTP_TIMEOUT` | `15` | HTTP request timeout |
+| `RATE_LIMIT_DELAY` | `1.0` | Delay between requests |
 
-```bash
-# Run with shared Kafka infrastructure
-cd /path/to/newsinsight
-docker-compose up --build
-
-# Or run this service independently
-cd service-rss-fetcher
-docker-compose up --build
-```
-
-### Manual Setup
+## Running Locally
 
 ```bash
-# Install dependencies
+cd services/news-fetcher
 pip install -r requirements.txt
-
-# Run the service
 python -m src.main
 ```
 
-## Configuration
+## Docker
 
-Environment variables:
-
-- `KAFKA_BOOTSTRAP_SERVERS`: Kafka broker address (default: redpanda:9092)
-- `KAFKA_TOPIC`: Output topic name (default: raw-rss-feeds)
-- `POLL_INTERVAL_SECONDS`: How often to fetch feeds (default: 30)
-- `HTTP_TIMEOUT`: HTTP request timeout (default: 15)
-- `RATE_LIMIT_DELAY`: Delay between requests (default: 1.0)
-
-## Output Data Format
-
-Each message published to Kafka contains:
-
-```json
-{
-  "id": "unique_article_id",
-  "title": "Article Title",
-  "link": "https://example.com/article",
-  "summary": "Article summary",
-  "published": "2024-01-01T00:00:00Z",
-  "updated": "2024-01-01T00:00:00Z",
-  "authors": ["Author Name"],
-  "tags": ["tag1", "tag2"],
-  "feed_title": "Source Feed Name",
-  "feed_url": "https://example.com/feed.xml",
-  "fetched_at": "2024-01-01T00:00:00Z",
-  "raw_entry": {
-    /* Complete raw RSS entry */
-  }
-}
+```bash
+docker compose up news-fetcher
 ```
 
-## Monitoring
+## Output
 
-- View Kafka topics at http://localhost:8080 (Redpanda Console)
-- Check logs: `docker-compose logs rss-fetcher`
-- State files are stored in `./state/` directory
+Publishes to `news.raw.fetched` topic with schema:
+```json
+{
+  "url": "https://example.com/article",
+  "title": "Article Title",
+  "source": "Reuters",
+  "published_at": "2024-12-07T12:00:00Z"
+}
+```

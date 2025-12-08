@@ -14,6 +14,7 @@ class EmailService:
         self.smtp_password = os.getenv("SMTP_PASSWORD", "").replace(" ", "")
         self.smtp_from = os.getenv("SMTP_FROM", "futurefeedalerts@gmail.com")
         self.frontend_url = os.getenv("FRONTEND_URL", "http://localhost:3000")
+        self.logo_dev_token = os.getenv("LOGO_DEV_TOKEN", "")
 
     def send_email(self, to_email: str, subject: str, html_content: str, text_content: str = None):
         """Send an email using Gmail SMTP"""
@@ -32,13 +33,23 @@ class EmailService:
             html_part = MIMEText(html_content, 'html')
             msg.attach(html_part)
 
-            # Connect and send
-            with smtplib.SMTP(self.smtp_host, self.smtp_port) as server:
-                server.starttls()
-                server.login(self.smtp_user, self.smtp_password)
-                server.send_message(msg)
-
-            return True
+            # Try SSL first (port 465), then STARTTLS (port 587)
+            try:
+                # Method 1: SMTP_SSL (port 465)
+                with smtplib.SMTP_SSL(self.smtp_host, 465, timeout=30) as server:
+                    server.login(self.smtp_user, self.smtp_password)
+                    server.send_message(msg)
+                return True
+            except Exception as ssl_error:
+                print(f"SMTP_SSL failed: {ssl_error}, trying STARTTLS...")
+                # Method 2: STARTTLS (port 587)
+                with smtplib.SMTP(self.smtp_host, self.smtp_port, timeout=30) as server:
+                    server.ehlo()
+                    server.starttls()
+                    server.ehlo()
+                    server.login(self.smtp_user, self.smtp_password)
+                    server.send_message(msg)
+                return True
         except Exception as e:
             print(f"Failed to send email: {str(e)}")
             return False
@@ -119,7 +130,10 @@ class EmailService:
         # or just use the company name for the alt text.
         # Wait, we can try to generate a slug from the name for the logo API.
         slug = company_name.lower().replace(" ", "").replace(".", "").replace(",", "")
-        logo_url = f"https://img.logo.dev/{slug}.com?token=pk_E5EbUIoJR4S5GQZj2arTfw"
+        if self.logo_dev_token:
+            logo_url = f"https://img.logo.dev/{slug}.com?token={self.logo_dev_token}"
+        else:
+            logo_url = f"https://ui-avatars.com/api/?name={slug}&background=random"
         
         subject = f"Alert: {event_title} - {company_name}"
         

@@ -1,99 +1,51 @@
-# Service 2: Content Processing
+# Content Processor Service
+
+Downloads and extracts clean text content from article URLs.
 
 ## Overview
 
-Processes raw articles with high-quality content extraction, language detection, and translation.
+The Content Processor service consumes raw article metadata from Kafka, downloads the full article content, extracts clean text, and publishes the processed content for LLM analysis.
 
 ## Features
 
-✅ **4-Method Content Extraction** (95%+ success rate)
+- **Full Text Extraction**: Downloads and parses article HTML
+- **HTML Cleaning**: Removes ads, navigation, and boilerplate using Trafilatura
+- **Language Detection**: Identifies article language
+- **Auto-Translation**: Optionally translates non-English articles
 
-1. Trafilatura (best for news)
-2. Newspaper3k (general purpose)
-3. Readability (Mozilla algorithm)
-4. BeautifulSoup (fallback)
+## Environment Variables
 
-✅ **Language Detection & Translation**
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `KAFKA_BOOTSTRAP_SERVERS` | `redpanda:9092` | Kafka broker address |
+| `KAFKA_TOPIC_RAW_ARTICLES` | `news.raw.fetched` | Input topic |
+| `KAFKA_TOPIC_PROCESSED_ARTICLES` | `news.cleaned` | Output topic |
+| `REQUEST_TIMEOUT` | `30` | HTTP request timeout |
+| `USER_AGENT` | `Mozilla/5.0...` | User agent for requests |
+| `AUTO_TRANSLATE_NON_ENGLISH` | `true` | Enable translation |
 
-- Auto-detect language
-- Translate non-English to English
-- Preserve original content
+## Running Locally
 
-✅ **Metadata Extraction**
-
-- Author, publish date, keywords
-- Description, image URL
-
-✅ **Async Processing**
-
-- High throughput with aiokafka
-- Optional uvloop for better performance
-
-## Installation
+⚠️ **This service runs locally for development** (not in Docker for easier debugging):
 
 ```bash
+cd services/content-processor
+
+# Create virtual environment
+python -m venv venv
+source venv/bin/activate
+
 # Install dependencies
 pip install -r requirements.txt
 
-# Download NLTK data
-python -c "import nltk; nltk.download('punkt')"
-```
+# Set environment variables
+export KAFKA_BOOTSTRAP_SERVERS=localhost:19092
+export DB_HOST=localhost
 
-## Usage
-
-```bash
-# Run service
+# Run
 python -m src.main
 ```
 
-## Output Format
+## Output
 
-```json
-{
-  "article_id": "uuid",
-  "url": "https://...",
-  "title": "Article Title",
-  "content": "Full article content...",
-  "clean_text": "Clean text...",
-  "author": "Author Name",
-  "publish_date": "2024-01-10T10:00:00",
-  "source": "TechCrunch",
-  "language": "en",
-  "translated_title": "Translated title (if not English)",
-  "translated_content": "Translated content (if not English)",
-  "keywords": ["keyword1", "keyword2"],
-  "word_count": 450,
-  "extraction_method": "trafilatura"
-}
-```
-
-## Fields for Next Services
-
-### Service 3 (Topic Classification)
-
-Use: `get_text_for_classification()`
-
-- Returns: English title + content (translated if needed)
-
-### Service 4 (Embedding Generation)
-
-Use: `get_text_for_embedding()`
-
-- Returns: English content for better embeddings
-
-### Service 5 (Clustering)
-
-Use: `get_text_for_clustering()`
-
-- Returns: Same as embedding (English content)
-
-## Testing
-
-```bash
-# Monitor output
-docker exec -it $(docker ps -q -f name=kafka) \
-  kafka-console-consumer \
-  --bootstrap-server localhost:9092 \
-  --topic processed-articles \
-  --from-beginning
-```
+Publishes to `news.cleaned` topic with extracted article text.

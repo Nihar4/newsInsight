@@ -1,8 +1,62 @@
-# FutureFeed (NewsInsight)
+# 🚀 FutureFeed - Enterprise Competitor Intelligence Platform
+
+[![Python](https://img.shields.io/badge/Python-3.11+-blue.svg)](https://python.org)
+[![Next.js](https://img.shields.io/badge/Next.js-15-black.svg)](https://nextjs.org)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.104+-green.svg)](https://fastapi.tiangolo.com)
+[![Docker](https://img.shields.io/badge/Docker-Compose-blue.svg)](https://docker.com)
+[![Kafka](https://img.shields.io/badge/Kafka-Redpanda-red.svg)](https://redpanda.com)
+[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+## 🎥 Demo Video
+
+[![FutureFeed Demo](https://img.youtube.com/vi/8be_F-TpQic/0.jpg)](https://www.youtube.com/watch?v=8be_F-TpQic)
+
+**▶️ [Watch the Full Demo on YouTube](https://www.youtube.com/watch?v=8be_F-TpQic)**
+
+---
 
 **FutureFeed** is a real-time competitor intelligence platform that monitors news sources, extracts key insights using AI/LLM, and delivers actionable intelligence to your team. Built with a microservices architecture using Kafka (Redpanda), PostgreSQL, and a Next.js frontend.
 
-## 🏗️ Architecture Overview
+## 📋 Table of Contents
+
+- [Features](#-features)
+- [Architecture](#-architecture)
+- [Technology Stack](#-technology-stack)
+- [Quick Start](#-quick-start)
+- [Services](#-services)
+- [API Documentation](#-api-documentation)
+- [Testing](#-testing)
+- [Project Structure](#-project-structure)
+- [Configuration](#-configuration)
+- [Troubleshooting](#-troubleshooting)
+- [Contributing](#-contributing)
+
+---
+
+## ✨ Features
+
+### Core Features
+| Feature | Description |
+|---------|-------------|
+| **Real-Time News Monitoring** | Continuously polls RSS feeds and news APIs for competitor updates |
+| **AI-Powered Analysis** | Uses LLMs (Llama 3, Gemini) to extract events, entities, and sentiments |
+| **Smart Deduplication** | Vector embeddings detect semantically similar articles |
+| **Multi-Tenant Organizations** | Support for multiple teams with role-based access control |
+| **Email Notifications** | Instant alerts when competitor events are detected |
+| **Task Management** | Create actionable tasks from intelligence insights |
+
+### Additional Features (Bonus)
+| Feature | Description |
+|---------|-------------|
+| **Glassmorphism UI** | Modern, stunning interface with blur effects and gradients |
+| **Company Logo Integration** | Automatic company logo fetching via img.logo.dev |
+| **Multi-Provider LLM** | Fallback between Cerebras and Gemini for reliability |
+| **JWT Authentication** | Secure stateless authentication with 24-hour tokens |
+| **Invitation System** | Email-based team member invitations with secure tokens |
+
+---
+
+## 🏗️ Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────────┐
@@ -32,123 +86,170 @@
 └─────────────────────────────────────────────────────────────────────────────────┘
 ```
 
+---
+
+## 🔧 Technology Stack
+
+### Backend
+- **Python 3.11+** - Core processing services
+- **FastAPI** - High-performance REST API
+- **SQLAlchemy 2.0** - Async ORM for PostgreSQL
+- **Pydantic** - Data validation and settings management
+- **bcrypt** - Password hashing
+- **python-jose** - JWT token handling
+
+### Frontend
+- **Next.js 15** - React framework with App Router
+- **TypeScript** - Type-safe JavaScript
+- **Tailwind CSS** - Utility-first styling
+- **Heroicons** - SVG icons
+
+### Infrastructure
+- **Docker & Docker Compose** - Containerization
+- **Redpanda (Kafka)** - Event streaming
+- **PostgreSQL 15** - Primary database with pgvector
+- **Redis 7** - Caching and sessions
+
+### AI/ML
+- **Cerebras Cloud** - LLM inference (Llama 3.1)
+- **Google Gemini** - Fallback LLM
+- **Sentence Transformers** - Vector embeddings
+- **HuggingFace** - Model hosting
+
+---
+
 ## 🚀 Quick Start
 
 ### Prerequisites
 
 - **Docker** & **Docker Compose** (v2.0+)
-- **Python 3.11+** (for running content-processor locally)
-- **Node.js 18+** (optional, for local frontend development)
+- **Python 3.11+** (for content-processor)
+- **Git**
 
-### 1. Clone the Repository
+### One-Command Setup
 
 ```bash
+# Clone the repository
 git clone https://github.com/Nihar4/newsInsight.git
 cd newsInsight
-```
 
-### 2. Start All Docker Services
+# Copy environment file
+cp .env.example .env
 
-```bash
-# Start all services (except content-processor which runs locally)
+# Start all Docker services
 docker compose up -d
+
+# Verify services are running
+docker compose ps
 ```
 
-### 3. Run Content Processor Locally (Terminal)
+### Access the Application
 
-The content processor runs locally for easier development:
-
-```bash
-# Navigate to the content-processor service
-cd services/content-processor
-
-# Create virtual environment (first time only)
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-
-# Install dependencies (first time only)
-pip install -r requirements.txt
-
-# Run the service
-./run_local.sh   # On Windows: run with the env vars manually set
-```
-
-Or manually:
-
-```bash
-export KAFKA_BOOTSTRAP_SERVERS=localhost:19092
-export KAFKA_TOPIC_RAW_ARTICLES=news.raw.fetched
-export KAFKA_TOPIC_PROCESSED_ARTICLES=news.cleaned
-export KAFKA_CONSUMER_GROUP=content-processing-group-local
-export REQUEST_TIMEOUT=30
-export USER_AGENT="Mozilla/5.0 (compatible; NewsBot/1.0)"
-export AUTO_TRANSLATE_NON_ENGLISH=true
-export LOG_LEVEL=INFO
-export DB_HOST=localhost
-export DB_PORT=5432
-export DB_NAME=newsinsight
-export DB_USER=app
-export DB_PASSWORD=app
-python -m src.main
-```
+| Service | URL |
+|---------|-----|
+| **Frontend** | http://localhost:3000 |
+| **API Docs** | http://localhost:8001/docs |
+| **Kafka Console** | http://localhost:8080 |
+| **pgAdmin** | http://localhost:5050 |
 
 ---
 
-## 🌐 Access URLs & Ports
+## 📦 Services
 
-| Service | URL | Description |
-|---------|-----|-------------|
-| **Frontend (FutureFeed)** | http://localhost:3000 | Main web application |
-| **User-Org API** | http://localhost:8001 | FastAPI backend (auth, companies, events) |
-| **Kafka Console (Redpanda)** | http://localhost:8080 | Monitor Kafka topics & messages |
-| **pgAdmin** | http://localhost:5050 | PostgreSQL database admin |
-| **Redis Insight** | http://localhost:5540 | Redis monitoring |
+Each service has its own README with detailed documentation:
 
-### Internal Ports (Docker Network)
-
-| Service | Port | Protocol |
-|---------|------|----------|
-| Redpanda (Kafka) | `9092` (internal), `19092` (external) | Kafka |
-| PostgreSQL | `5432` | PostgreSQL |
-| Redis | `6379` | Redis |
-| Schema Registry | `18081` | REST |
-| Pandaproxy | `18082` | REST |
+| Service | Description | Docs |
+|---------|-------------|------|
+| **News Fetcher** | Polls RSS feeds and discovers articles | [README](services/news-fetcher/README.md) |
+| **Content Processor** | Downloads and extracts article text | [README](services/content-processor/README.md) |
+| **LLM Intelligence** | AI-powered event extraction | [README](services/llm-intel/README.md) |
+| **Embedding Dedupe** | Semantic deduplication | [README](services/embedding-dedupe/README.md) |
+| **Event Mapper** | Persists events to database | [README](services/event-mapper/README.md) |
+| **User-Org Service** | REST API, authentication, email | [README](services/user-org/README.md) |
 
 ---
 
-## 🔑 Credentials
+## 📚 API Documentation
 
-### pgAdmin (Database Admin)
+### Authentication Endpoints
 
-| Field | Value |
-|-------|-------|
-| URL | http://localhost:5050 |
-| Email | `admin@newsinsight.com` |
-| Password | `admin123` |
+```http
+POST /auth/signup
+Content-Type: application/json
 
-**To connect to the database in pgAdmin:**
-
-1. Right-click "Servers" → "Create" → "Server"
-2. **General tab**:
-   - Name: `NewsInsight DB`
-3. **Connection tab**:
-   - Host: `pg-newsinsight` (or `localhost` from outside Docker)
-   - Port: `5432`
-   - Database: `newsinsight`
-   - Username: `app`
-   - Password: `app`
-
-### PostgreSQL (Direct Connection)
-
-```bash
-# From your terminal (localhost)
-psql -h localhost -p 5432 -U app -d newsinsight
-# Password: app
+{
+  "email": "user@example.com",
+  "password": "securepassword",
+  "name": "John Doe",
+  "org_name": "My Company"
+}
 ```
 
-### Frontend Login
+```http
+POST /auth/login
+Content-Type: application/json
 
-Create an account at http://localhost:3000/signup or use an existing organization invite.
+{
+  "email": "user@example.com",
+  "password": "securepassword"
+}
+```
+
+### Organization Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/org/{id}` | Get organization details |
+| GET | `/org/{id}/members` | List members |
+| POST | `/org/{id}/invite` | Invite member via email |
+| GET | `/org/{id}/companies` | List tracked companies |
+| POST | `/org/{id}/companies` | Add company to track |
+
+### Events & Tasks Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/org/{id}/events` | List detected events |
+| GET | `/org/{id}/tasks` | List tasks |
+| POST | `/org/{id}/tasks` | Create task |
+| PUT | `/tasks/{id}` | Update task |
+
+**Full API documentation available at:** http://localhost:8001/docs
+
+---
+
+## 🧪 Testing
+
+See [TESTING.md](TESTING.md) for detailed testing documentation.
+
+### Running Tests
+
+```bash
+# Navigate to user-org service
+cd services/user-org
+
+# Install test dependencies
+pip install pytest pytest-asyncio httpx python-jose bcrypt
+
+# Run all tests
+python -m pytest tests/test_standalone.py -v
+```
+
+### Test Results
+
+```
+=================== 21 passed in 1.20s ===================
+```
+
+| Test Category | Tests | Status |
+|---------------|-------|--------|
+| Environment Configuration | 5 | ✅ PASSED |
+| Password Security | 4 | ✅ PASSED |
+| JWT Tokens | 3 | ✅ PASSED |
+| Email Validation | 2 | ✅ PASSED |
+| UUID Generation | 2 | ✅ PASSED |
+| DateTime Handling | 2 | ✅ PASSED |
+| File Structure | 3 | ✅ PASSED |
 
 ---
 
@@ -156,99 +257,93 @@ Create an account at http://localhost:3000/signup or use an existing organizatio
 
 ```
 newsinsight/
-├── docker-compose.yml          # Main Docker orchestration
-├── frontend/                   # Next.js web application
-│   ├── app/                    # App router pages
+├── docker-compose.yml          # Docker orchestration
+├── .env.example                # Environment template
+├── README.md                   # This file
+├── FEATURES.md                 # Feature documentation
+├── TESTING.md                  # Testing documentation
+│
+├── frontend/                   # Next.js application
+│   ├── app/                    # App Router pages
 │   ├── components/             # React components
-│   └── lib/                    # Utilities & API client
+│   └── lib/                    # Utilities
+│
 ├── services/
-│   ├── news-fetcher/           # RSS/API news collection
-│   ├── content-processor/      # Article extraction & cleaning (RUN LOCALLY)
-│   ├── llm-intel/              # AI-powered analysis
-│   ├── embedding-dedupe/       # Duplicate detection via embeddings
-│   ├── event-mapper/           # Maps events to companies & organizations
-│   └── user-org/               # FastAPI backend (auth, CRUD)
-├── infra/
-│   └── db/
-│       └── init/               # Database initialization scripts
-└── README.md
+│   ├── news-fetcher/           # RSS ingestion service
+│   ├── content-processor/      # Article extraction (LOCAL)
+│   ├── llm-intel/              # AI analysis service
+│   ├── embedding-dedupe/       # Deduplication service
+│   ├── event-mapper/           # Database writer
+│   └── user-org/               # FastAPI backend
+│       └── tests/              # Test suite
+│
+├── db/
+│   └── migrations/             # SQL migrations
+│
+└── infra/
+    └── db/
+        └── init/               # DB init scripts
 ```
 
 ---
 
-## 🛠️ Common Commands
+## ⚙️ Configuration
 
-### Docker Operations
+### Environment Variables
 
-```bash
-# Start all services
-docker compose up -d
-
-# Rebuild and start a specific service
-docker compose up -d --build frontend
-docker compose up -d --build user-org
-
-# View logs for a service
-docker compose logs -f frontend
-docker compose logs -f llm-intel
-
-# Stop all services
-docker compose down
-
-# Stop and remove volumes (CAUTION: deletes data)
-docker compose down -v
-
-# Restart a specific service
-docker compose restart frontend
-```
-
-### Clean Restart (Reset Everything)
+Copy `.env.example` to `.env` and configure:
 
 ```bash
-# Stop everything, remove volumes, rebuild
-docker compose down -v
-docker compose build
-docker compose up -d
+# Database
+POSTGRES_PASSWORD=your_secure_password
+
+# JWT
+SECRET_KEY=your_jwt_secret
+
+# Email (Gmail)
+SMTP_PASSWORD=your_gmail_app_password
+
+# AI APIs
+CEREBRAS_API_KEYS=key1,key2,key3
+GEMINI_API_KEYS=key1,key2,key3
+HUGGINGFACE_TOKEN=your_hf_token
 ```
 
----
-
-## 📊 Kafka Topics
+### Kafka Topics
 
 | Topic | Description |
 |-------|-------------|
-| `news.raw.fetched` | Raw RSS feed items |
-| `news.cleaned` | Extracted & cleaned article content |
-| `news.enriched` | LLM-analyzed articles with insights |
-| `news.deduped` | Deduplicated articles ready for storage |
-| `events.created` | New events mapped to organizations |
-
-View topics at the **Redpanda Console**: http://localhost:8080
+| `news.raw.fetched` | Raw RSS entries |
+| `news.cleaned` | Extracted article text |
+| `news.enriched` | LLM-analyzed content |
+| `news.deduped` | Unique articles |
+| `events.created` | Final events |
 
 ---
 
-## 🔧 Environment Variables
+## 🐛 Troubleshooting
 
-Key environment variables are set in `docker-compose.yml`. For local development, you may need:
+### Services Not Starting
 
-**Content Processor (Local):**
 ```bash
-KAFKA_BOOTSTRAP_SERVERS=localhost:19092
-DB_HOST=localhost
-DB_PORT=5432
-DB_NAME=newsinsight
-DB_USER=app
-DB_PASSWORD=app
+docker compose ps
+docker compose logs -f <service-name>
 ```
 
-**User-Org Service** uses `.env` file at `services/user-org/.env`:
+### Port Conflicts
+
+```bash
+lsof -i :3000  # Frontend
+lsof -i :8001  # API
+lsof -i :5432  # PostgreSQL
 ```
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_USER=your-email@gmail.com
-SMTP_PASSWORD=your-app-password
-SMTP_FROM=your-email@gmail.com
-FRONTEND_URL=http://localhost:3000
+
+### Kafka Connection (Content Processor)
+
+When running locally, use `localhost:19092` (NOT `redpanda:9092`):
+
+```bash
+export KAFKA_BOOTSTRAP_SERVERS=localhost:19092
 ```
 
 ---
@@ -256,42 +351,26 @@ FRONTEND_URL=http://localhost:3000
 ## 🤝 Contributing
 
 1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
+2. Create a feature branch: `git checkout -b feature/amazing-feature`
+3. Commit changes: `git commit -m 'Add amazing feature'`
+4. Push to branch: `git push origin feature/amazing-feature`
 5. Open a Pull Request
 
 ---
 
 ## 📝 License
 
-This project is for educational and demonstration purposes.
+This project is licensed under the MIT License.
 
 ---
 
-## 🐛 Troubleshooting
+## 👨‍💻 Author
 
-### Services not starting?
-```bash
-# Check if ports are in use
-lsof -i :3000  # Frontend
-lsof -i :8001  # API
-lsof -i :5432  # PostgreSQL
+**Nihar Patel**
 
-# View Docker logs
-docker compose logs -f
-```
-
-### Database connection issues?
-```bash
-# Ensure PostgreSQL is healthy
-docker compose ps
-docker compose logs postgres
-```
-
-### Kafka connection issues (for content-processor)?
-Make sure you're using `localhost:19092` (external port) when running locally, not `redpanda:9092` (internal Docker network).
+- GitHub: [@Nihar4](https://github.com/Nihar4)
+- Project: [FutureFeed](https://github.com/Nihar4/newsInsight)
 
 ---
 
-**Built with ❤️ by Nihar**
+**Built with ❤️ for Enterprise Technology Course**

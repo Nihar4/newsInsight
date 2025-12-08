@@ -1,6 +1,0 @@
-fastapi
-uvicorn
-sqlalchemy
-asyncpg
-kafka-python
-pydantic

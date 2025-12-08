@@ -63,10 +63,8 @@ services:
   postgres:
     image: ankane/pgvector:latest
     container_name: pg-newsinsight
-    environment:
-      POSTGRES_DB: newsinsight
-      POSTGRES_USER: app
-      POSTGRES_PASSWORD: app
+    env_file:
+      - .env
     ports:
       - "5432:5432"
     volumes:
@@ -94,9 +92,9 @@ services:
   news-fetcher:
     build: ./services/news-fetcher
     image: newsinsight/news-fetcher:dev
+    env_file:
+      - .env
     environment:
-      KAFKA_BOOTSTRAP_SERVERS: redpanda:9092
-      KAFKA_TOPIC: news.raw.fetched
       POLL_INTERVAL_SECONDS: "30"
       HTTP_TIMEOUT: "15"
       RATE_LIMIT_DELAY: "1.0"
@@ -116,18 +114,17 @@ services:
   # content-processor:
   #   build: ./services/content-processor
   #   image: newsinsight/content-processor:dev
+  #   env_file:
+  #     - .env
   #   environment:
-  #     KAFKA_BOOTSTRAP_SERVERS: redpanda:9092
   #     KAFKA_TOPIC_RAW_ARTICLES: news.raw.fetched
   #     KAFKA_TOPIC_PROCESSED_ARTICLES: news.cleaned
   #     KAFKA_CONSUMER_GROUP: content-processing-group
   #     REQUEST_TIMEOUT: "30"
   #     USER_AGENT: "Mozilla/5.0 (compatible; NewsBot/1.0)"
   #     AUTO_TRANSLATE_NON_ENGLISH: "true"
-  #     LOG_LEVEL: INFO
   #   volumes:
   #     - ./services/content-processor/src:/app/src
-  #     - ./services/content-processor/config.env:/app/config.env
   #   command: ["python3", "-m", "src.main"]
   #   depends_on:
   #     redpanda: { condition: service_healthy }
@@ -137,9 +134,8 @@ services:
   pgadmin:
     image: dpage/pgadmin4:8.11
     container_name: pgadmin-newsinsight
-    environment:
-      PGADMIN_DEFAULT_EMAIL: admin@newsinsight.com
-      PGADMIN_DEFAULT_PASSWORD: admin123
+    env_file:
+      - .env
     ports:
       - "5050:80"
     depends_on:
@@ -150,23 +146,16 @@ services:
   llm-intel:
     build: ./services/llm-intel
     image: newsinsight/llm-intel:dev
+    env_file:
+      - .env
     environment:
-      KAFKA_BOOTSTRAP_SERVERS: redpanda:9092
       KAFKA_TOPIC_INPUT: news.cleaned
       KAFKA_TOPIC_OUTPUT: news.enriched
       KAFKA_CONSUMER_GROUP: topic-extraction-group
-      CEREBRAS_API_KEY: ${CEREBRAS_API_KEY:-csk-v6yjhr423f6pcy35cprwf9e5c6nftf3dprtmdx5hn5j32yk3}
       CEREBRAS_MODEL: gpt-oss-120b
       CEREBRAS_MAX_TOKENS: "4096"
       CEREBRAS_TEMPERATURE: "0.7"
       TEST_MODE: "false"
-      LOG_LEVEL: INFO
-      # Database Configuration
-      DB_HOST: postgres
-      DB_PORT: 5432
-      DB_NAME: newsinsight
-      DB_USER: app
-      DB_PASSWORD: app
       # Embedding Configuration
       EMBEDDING_MODEL: Qwen/Qwen3-Embedding-0.6B
       EMBEDDING_DIMENSION: 1024
@@ -192,17 +181,12 @@ services:
       - ./services/embedding-dedupe/src:/app/src
       # Mount Hugging Face cache to avoid re-downloading model on every restart
       - huggingface_cache:/root/.cache/huggingface
+    env_file:
+      - .env
     environment:
-      - KAFKA_BOOTSTRAP_SERVERS=redpanda:9092
       - KAFKA_TOPIC_INPUT=news.enriched
       - KAFKA_TOPIC_OUTPUT=news.deduped
       - KAFKA_CONSUMER_GROUP=embedding-dedupe-group
-      - DB_HOST=postgres
-      - DB_PORT=5432
-      - DB_NAME=newsinsight
-      - DB_USER=app
-      - DB_PASSWORD=app
-      - HUGGINGFACE_TOKEN=${HUGGINGFACE_TOKEN:-}
       - EMBEDDING_MODEL_ID=google/embeddinggemma-300M
       - EMBEDDING_DEVICE=cpu
       - SIMILARITY_THRESHOLD=0.85
@@ -223,13 +207,7 @@ services:
     volumes:
       - ./services/user-org/src:/app/src
     env_file:
-      - ./services/user-org/.env
-    environment:
-      - DB_HOST=postgres
-      - DB_PORT=5432
-      - DB_NAME=newsinsight
-      - DB_USER=app
-      - DB_PASSWORD=app
+      - .env
     ports:
       - "8001:8000"
     depends_on:
@@ -245,16 +223,13 @@ services:
     container_name: newsinsight-event-mapper-1
     volumes:
       - ./services/event-mapper/src:/app/src
+    env_file:
+      - .env
     environment:
-      - KAFKA_BOOTSTRAP_SERVERS=redpanda:9092
       - KAFKA_TOPIC_INPUT=news.deduped
       - KAFKA_TOPIC_OUTPUT=events.created
       - KAFKA_CONSUMER_GROUP=event-mapper-group
-      - DB_HOST=postgres
-      - DB_PORT=5432
-      - DB_NAME=newsinsight
-      - DB_USER=app
-      - DB_PASSWORD=app
+    command: ["python", "-u", "-m", "src.main"]
     depends_on:
       redpanda:
         condition: service_healthy
@@ -262,29 +237,33 @@ services:
         condition: service_healthy
     networks:
       - newsinsight-net
-    command: ["python", "-u", "-m", "src.main"]
     restart: unless-stopped
 
   frontend:
     build: ./frontend
-    image: newsinsight/frontend:dev
-    container_name: newsinsight-frontend-1
+    container_name: nextjs-frontend
     ports:
       - "3000:3000"
     environment:
       - NEXT_PUBLIC_API_URL=http://localhost:8001
+      # Note: Frontend mostly runs client-side so environment vars here might strictly not be enough if they need to be baked in at build time or served at runtime.
+      # But for dev mode ('npm run dev'), it works.
     depends_on:
       - user-org
     networks:
       - newsinsight-net
-    restart: unless-stopped
-
-volumes:
-  redpanda-data: {}
-  postgres_data: {}
-  redis_data: {}
-  redisinsight_data: {}
-  huggingface_cache: {}
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
 
 networks:
-  newsinsight-net: {}
+  newsinsight-net:
+    driver: bridge
+
+volumes:
+  redpanda-data:
+  postgres_data:
+  redis_data:
+  redisinsight_data:
+  huggingface_cache:

@@ -47,3 +47,10 @@ config.env
 .env
 *.pem
 *.key
+
+# Local dev files
+article_processor.ipynb
+Complete Microservices Specification & Data Flow.pdf
+*.pptx
+*.docx
+*.pdf

@@ -1,7 +1,0 @@
-fastapi
-uvicorn
-websockets
-sqlalchemy
-asyncpg
-kafka-python
-pydantic
